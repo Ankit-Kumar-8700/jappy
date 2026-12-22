@@ -1,0 +1,8 @@
+Jappy phrase recordings were synthesized with Open JTalk and HTS Voice “Mei”.
+
+HTS Voice “Mei” was released by the MMDAgent Project Team.
+Copyright (c) 2009–2013 Nagoya Institute of Technology, Department of Computer Science.
+License: Creative Commons Attribution 3.0. https://creativecommons.org/licenses/by/3.0/
+Source and notice: https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice
+
+Jappy synthesized these clips from its own study text and encoded them as MP3.

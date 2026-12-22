@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6ef">
+  <meta name="description" content="An English–Japanese translator and phrasebook for everyday life in Japan.">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css?v=8">
+  <script type="module" src="./app.mjs?v=8"></script>
+  <title>Jappy · Everyday Japanese</title>
+</head>
+<body>
+  <header class="top"><div class="wrap header">
+    <a class="logo" href="#translate"><span lang="ja">あ</span> Jappy<span class="dot">.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#translate">Translate</a><a href="#conversation">Conversation</a><a href="#phrases">Phrasebook</a><a href="#quiz">Quiz</a><a href="#learn">Learn</a><a href="#saved">Saved</a>
+    </nav>
+    <span id="offline" class="offline" hidden>Offline</span>
+  </div></header>
+  <main class="wrap">
+    <section class="page" id="translate">
+      <div class="hero"><div><p class="eyebrow">ENGLISH / 日本語</p><h1>Everyday Japanese.</h1><p>Translate what you type, see, or hear.</p></div><span class="hero-kana" aria-hidden="true">あ</span></div>
+      <div class="surface">
+        <div class="tabs" aria-label="Input method">
+          <button data-mode="type" aria-pressed="true">Type</button><button data-mode="scan" aria-pressed="false">Scan photo</button><button data-mode="voice" aria-pressed="false">Speak</button>
+        </div>
+        <div class="panes">
+          <form id="translation-form" class="pane">
+            <div class="row split"><label id="language" for="source">English</label><button id="swap" class="plain" type="button" aria-label="Swap languages">⇄ Swap</button></div>
+            <div class="tools" id="scan-tools" hidden><label for="photo">Take or upload a photo</label><input id="photo" type="file" accept="image/*"><label id="vertical-label" hidden><input id="vertical" type="checkbox"> Vertical Japanese text</label><button id="scan" type="button">Extract text</button><div id="lines" hidden><label for="line">Select a line</label><select id="line"></select></div></div>
+            <div class="tools" id="voice-tools" hidden>
+              <label for="speech-mode">Speech recognition</label>
+              <select id="speech-mode"><option value="browser">Browser service</option><option value="device">On-device</option></select>
+              <button id="speak" type="button">Start microphone</button>
+              <small>On-device recognition keeps audio here. The first use downloads a speech model.</small>
+            </div>
+            <textarea id="source" maxlength="5000" placeholder="Type or paste English here…" required></textarea>
+            <div class="row"><button class="primary" id="submit">Translate</button><button type="button" class="plain" id="clear">Clear</button><small class="push" id="count">0 / 5000</small></div>
+            <label class="option"><input type="checkbox" id="online"> Allow online fallback with MyMemory</label>
+          </form>
+          <section class="pane output-pane" aria-labelledby="target"><h2 id="target">Japanese</h2><div id="result" aria-live="polite"><p class="muted">Your translation appears here.</p></div></section>
+        </div>
+        <p id="status" class="status" role="status" hidden></p>
+      </div>
+      <section id="phrase-matches" class="surface pad stack phrase-matches" aria-labelledby="phrase-match-title" hidden>
+        <div class="row split"><h2 id="phrase-match-title">Matches from the offline phrasebook</h2><button id="browse-matches" type="button">See all matches</button></div>
+        <ul id="match-list" class="match-list"></ul>
+      </section>
+      <div class="examples"><h2>Try a phrase</h2><div id="examples" class="row"></div></div>
+    </section>
+    <section class="page" id="conversation" hidden>
+      <div class="title"><h1>Conversation</h1><p>Take turns speaking in English and Japanese.</p></div>
+      <div class="surface pad stack"><div class="row"><button id="talk-en" class="primary">Speak English</button><button id="talk-ja" class="primary">Speak Japanese</button><button id="erase-turns" class="plain">Clear conversation</button></div>
+        <label for="conversation-speech-mode">Speech recognition</label><select id="conversation-speech-mode"><option value="browser">Browser service</option><option value="device">On-device</option></select>
+        <p id="conversation-status" class="status" role="status" hidden></p>
+        <form id="turn-form" class="stack" hidden><label for="turn-text">Review the transcript</label><textarea id="turn-text" required maxlength="5000"></textarea><label class="option"><input id="conversation-online" type="checkbox"> Allow online fallback with MyMemory</label><button class="primary" id="turn-submit">Translate turn</button></form>
+        <div id="turns" class="stack" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="page" id="phrases" hidden>
+      <div class="title"><h1>Phrasebook</h1><p>Japanese for work and daily life, available offline after your first visit.</p></div>
+      <div class="surface pad stack">
+        <label for="search">Find a phrase</label>
+        <input id="search" type="search" placeholder="Try “meeting link”, “bathroom”, or “eki wa doko”" aria-describedby="search-hint">
+        <small id="search-hint">Type English or Japanese sounds in English letters. You can also paste Japanese.</small>
+        <div class="phrase-filters">
+          <label for="category-filter">Situation<select id="category-filter"><option value="">All situations</option></select></label>
+          <label for="level-filter">Level<select id="level-filter"><option value="">All levels</option></select></label>
+        </div>
+        <p id="phrase-count" class="muted result-count" role="status"></p>
+        <div class="stack" id="phrase-list"></div>
+        <div class="row"><button id="more-phrases" type="button" hidden>Show more phrases</button></div>
+      </div>
+    </section>
+    <section class="page" id="learn" hidden>
+      <div class="title"><h1>Learn Japanese</h1><p>Explore kana, everyday kanji, and your saved flashcards.</p></div>
+      <div class="surface pad stack"><div id="study-tabs" class="row"></div><div id="study"></div></div>
+    </section>
+    <section class="page" id="quiz" hidden>
+      <div class="title"><h1>Quiz</h1><p>Practice everyday Japanese with phrases from your phrasebook.</p></div>
+      <form id="quiz-setup" class="surface pad stack">
+        <div class="quiz-settings">
+          <label for="quiz-mode">Practice mode
+            <select id="quiz-mode">
+              <option value="en-ja">English to Japanese</option>
+              <option value="ja-en">Japanese to English</option>
+              <option value="match">Match English and Japanese</option>
+              <option value="listen">Listen and choose English</option>
+            </select>
+          </label>
+          <label for="quiz-category">Situation<select id="quiz-category"><option value="">All situations</option></select></label>
+          <label for="quiz-level">Difficulty<select id="quiz-level"><option value="">All levels</option></select></label>
+          <label for="quiz-style">Japanese writing
+            <select id="quiz-style">
+              <option value="standard">Standard (kanji and kana)</option>
+              <option value="hiragana">Hiragana</option>
+              <option value="katakana">Katakana</option>
+            </select>
+          </label>
+        </div>
+        <label class="quiz-toggle"><input type="checkbox" id="quiz-romaji"> Show pronunciation (rōmaji)</label>
+        <p class="muted result-count" id="quiz-pool" role="status"></p>
+        <div class="row"><button class="primary" id="quiz-start" type="submit">Start quiz</button></div>
+      </form>
+      <section id="quiz-run" class="surface pad stack" aria-label="Quiz in progress" hidden>
+        <div class="row split">
+          <p id="quiz-progress" class="quiz-progress" aria-live="polite"></p>
+          <p id="quiz-score" class="quiz-progress muted"></p>
+        </div>
+        <div class="quiz-settings quiz-settings-live">
+          <label for="quiz-live-style">Japanese writing<select id="quiz-live-style"></select></label>
+          <label class="quiz-toggle"><input type="checkbox" id="quiz-live-romaji"> Show pronunciation (rōmaji)</label>
+        </div>
+        <div id="quiz-question" class="stack"></div>
+        <p id="quiz-announcement" class="quiz-sr-only" role="status"></p>
+        <p id="quiz-audio-status" class="status error" role="status" hidden></p>
+        <section id="quiz-feedback" class="stack quiz-feedback" aria-label="Answer feedback" hidden></section>
+        <div class="row split">
+          <button class="primary" id="quiz-next" type="button" hidden>Next question</button>
+          <button class="plain push" id="quiz-exit" type="button">Exit quiz</button>
+        </div>
+      </section>
+      <section id="quiz-results" class="surface pad stack" aria-labelledby="quiz-result-title" hidden>
+        <h2 id="quiz-result-title" tabindex="-1">Quiz complete</h2>
+        <p id="quiz-result-score" class="quiz-result-score"></p>
+        <p id="quiz-result-note" class="muted"></p>
+        <div class="row">
+          <button class="primary" id="quiz-retry" type="button" hidden>Retry missed phrases</button>
+          <button id="quiz-new" type="button">New quiz</button>
+        </div>
+        <p id="quiz-result-audio-status" class="status error" role="status" hidden></p>
+        <section id="quiz-review" class="stack" hidden>
+          <h2>Missed phrases</h2>
+          <div id="quiz-review-list" class="stack"></div>
+        </section>
+      </section>
+    </section>
+    <section class="page" id="saved" hidden>
+      <div class="title"><h1>Saved</h1><p>Personal cards, phrases, and history stored in this browser.</p></div>
+      <div class="surface pad stack"><h2>Personal cards</h2><form class="stack" id="card-form"><label for="card-title">Card title</label><input id="card-title" placeholder="My address or food allergy" required maxlength="80"><label for="card-text">Japanese text</label><textarea id="card-text" placeholder="Paste your Japanese text" required maxlength="1000" lang="ja"></textarea><button class="primary">Save card</button></form><div id="cards" class="stack"></div>
+      <h2>Saved phrases</h2><div id="favorites" class="stack"></div><div class="row split"><h2>History</h2><button class="plain" id="erase-history">Delete history</button></div><div id="history" class="stack"></div></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>Jappy · English &amp; Japanese</span><details><summary>Privacy and offline use</summary><p>Photos are read on your device. OCR and dictionary files may download on first use. If you allow online fallback, the text you submit can be sent to MyMemory. Leave it off for private information. Browser speech may send audio to the browser’s recognition service. On-device speech downloads model files and processes recordings in your browser. Saved items stay in this browser. The phrasebook, study charts, and saved items work offline once the app is cached.</p></details></footer>
+  <dialog id="display"><form method="dialog"><button>Close</button></form><p id="display-text" lang="ja"></p></dialog>
+  <p id="toast" role="status" hidden></p>
+</body>
+</html>
